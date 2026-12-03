@@ -186,12 +186,12 @@ class TOTPViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Adds any accounts from the backup [contents] that we don't already have.
-    // [password] is only needed for encrypted backups. Returns how many new accounts were added.
-    suspend fun importCodes(contents: String, password: CharArray?): Int {
-        val imported = withContext(Dispatchers.Default) { BackupCrypto.decrypt(contents, password) }
+    // Adds any accounts from the backup [contents] (ours or another app's) that we don't already
+    // have. [password] is only needed for encrypted Toto backups.
+    suspend fun importCodes(contents: String, password: CharArray?): ImportResult {
+        val imported = withContext(Dispatchers.Default) { BackupImport.read(contents, password) }
         var added = 0
-        for (account in imported) {
+        for (account in imported.accounts) {
             if (accountRepo.getAccountBySecret(account.secret) == null) {
                 accountRepo.insertAccount(account)
                 added++
@@ -199,7 +199,7 @@ class TOTPViewModel(application: Application) : AndroidViewModel(application) {
         }
         loadSecrets()
         publishCards()
-        return added
+        return ImportResult(added = added, skipped = imported.skipped)
     }
 
     suspend fun loadSecrets() {
@@ -254,6 +254,9 @@ class TOTPViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(isLoaded = true, cards = cards) }
     }
 }
+
+// [skipped] counts backup entries we couldn't use (unsupported settings or malformed)
+data class ImportResult(val added: Int, val skipped: Int)
 
 data class TOTPCode(
     val secret: String,

@@ -46,6 +46,7 @@ Toto is a tiny lock with one job: Keep your two-step verification codes safe and
 **Backups**
 - Export all accounts to a file and encrypt with a an optional password
 - Import merges into your existing accounts and skips duplicates
+- Also imports LastPass Authenticator exports from the same "import codes" option; the file type is detected automatically. Accounts using settings Toto can't generate (SHA256/SHA512, 8 digits, 60s) are skipped and counted
 
 **Looks**
 - Terminal-candy styling in IBM Plex Mono, with light and dark themes
@@ -105,7 +106,7 @@ The build doesn't download a JDK or any tools outside the standard Gradle and Ma
 ./gradlew testDebugUnitTest
 ```
 
-Unit tests run on the JVM and cover the backup encryption, the `otpauth://` parser and manual key validation, and QR decoding (real QR codes rendered into camera-style frames).
+Unit tests run on the JVM and cover the backup encryption and import detection (including LastPass exports), the `otpauth://` parser and manual key validation, and QR decoding (real QR codes rendered into camera-style frames).
 
 ## Backup format
 
@@ -152,6 +153,8 @@ app/src/main/java/codes/shandon/toto/
 ├── OtpAuth.kt             otpauth:// parsing and setup-key validation
 ├── QrDecoder.kt           ZXing QR decoding of camera frames
 ├── Backup.kt              Backup file format and encryption
+├── BackupImport.kt        Detects which app wrote a backup and picks the reader
+├── LastPassImport.kt      LastPass Authenticator export reader
 ├── AppLock.kt             Biometric / screen-lock prompt
 └── ui/
     ├── TOTPScreen.kt      Main screen, code cards, menus

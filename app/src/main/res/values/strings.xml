@@ -89,7 +89,7 @@
     <string name="next">next</string>
     <string name="import_action">import</string>
     <string name="backup_wrong_password">wrong password (or the file got scrambled)</string>
-    <string name="backup_invalid_file">that file isn\'t a %1$s backup</string>
+    <string name="backup_invalid_file">that file isn\'t a %1$s or LastPass backup</string>
     <string name="backup_failed">couldn\'t open that file</string>
     <plurals name="exported_codes">
         <item quantity="one">exported %d code ✨</item>
@@ -98,5 +98,10 @@
     <plurals name="imported_codes">
         <item quantity="one">imported %d new code ✨</item>
         <item quantity="other">imported %d new codes ✨</item>
+    </plurals>
+    <!-- Appended to imported_codes when some accounts use settings we can't generate (8 digits, SHA256, 60s...) -->
+    <plurals name="import_skipped">
+        <item quantity="one">(skipped %d unsupported)</item>
+        <item quantity="other">(skipped %d unsupported)</item>
     </plurals>
 </resources>

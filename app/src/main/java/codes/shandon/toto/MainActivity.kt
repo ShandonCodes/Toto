@@ -100,6 +100,13 @@ fun TOTPMainScreen(totpViewModel: TOTPViewModel = viewModel()) {
         }
     }
 
+    fun importMessage(result: ImportResult): String {
+        val imported = resources.getQuantityString(R.plurals.imported_codes, result.added, result.added)
+        if (result.skipped == 0) return imported
+        return imported + " " +
+            resources.getQuantityString(R.plurals.import_skipped, result.skipped, result.skipped)
+    }
+
     // [task] returns the snackbar message to show, or null for none
     fun runBackupTask(task: suspend () -> String?) {
         scope.launch {
@@ -166,13 +173,13 @@ fun TOTPMainScreen(totpViewModel: TOTPViewModel = viewModel()) {
         if (uri != null) {
             runBackupTask {
                 val contents = totpViewModel.readBackup(uri)
-                if (BackupCrypto.isEncrypted(contents)) {
+                // Works out whether this is our backup or another app's we can read
+                if (BackupImport.needsPassword(contents)) {
                     pendingImportContents = contents
                     passwordDialog = BackupMode.IMPORT
                     null
                 } else {
-                    val count = totpViewModel.importCodes(contents, null)
-                    resources.getQuantityString(R.plurals.imported_codes, count, count)
+                    importMessage(totpViewModel.importCodes(contents, null))
                 }
             }
         }
@@ -246,9 +253,9 @@ fun TOTPMainScreen(totpViewModel: TOTPViewModel = viewModel()) {
                         val contents = pendingImportContents ?: return@BackupPasswordDialog
                         pendingImportContents = null
                         runBackupTask {
-                            val count = totpViewModel.importCodes(contents, password)
+                            val result = totpViewModel.importCodes(contents, password)
                             password?.fill(' ')
-                            resources.getQuantityString(R.plurals.imported_codes, count, count)
+                            importMessage(result)
                         }
                     }
                 }

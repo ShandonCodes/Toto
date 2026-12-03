@@ -54,6 +54,9 @@ object BackupCrypto {
             .toString(2)
     }
 
+    // True when [root] claims to be a Toto backup, whatever its version or encryption
+    fun isOurFormat(root: JSONObject): Boolean = root.optString("format") == FORMAT
+
     // Throws InvalidBackupException for files that aren't ours
     fun isEncrypted(contents: String): Boolean = parse(contents).has("ciphertext")
 

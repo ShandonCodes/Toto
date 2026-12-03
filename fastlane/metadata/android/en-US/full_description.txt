@@ -21,6 +21,7 @@ Toto is a tiny lock with one job: Keep your two-step verification codes safe and
 <li>App lock with fingerprint, face unlock, or your screen lock</li>
 <li>Your secrets are kept out of Android's cloud backup</li>
 <li>Export encrypted backups (AES-256-GCM with a password-derived key), or plain ones if you prefer, and import them on another device</li>
+<li>Import your codes from LastPass Authenticator exports</li>
 </ul>
 
 <b>Good to know</b>
